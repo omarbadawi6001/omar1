@@ -144,7 +144,8 @@ def main():
 
     write_header = not metrics_path.exists() or metrics_path.stat().st_size == 0
     checkpoint = output / "checkpoints" / f"{args.model}_{args.experiment}_seed{args.seed}.pt"
-    best_loss, best_epoch, stale = float("inf"), 0, 0
+    best_checkpoint_loss, best_epoch = float("inf"), 0
+    best_early_stop_loss, stale = float("inf"), 0
     with metrics_path.open("a", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         if write_header:
@@ -154,10 +155,15 @@ def main():
             train_epoch(model, train_loader, optimizer, criterion, device, args.experiment == "mixup", args.mixup_alpha)
             train_loss, train_acc = evaluate(model, train_eval_loader, criterion, device)
             val_loss, val_acc = evaluate(model, val_loader, criterion, device)
-            is_best = val_loss < best_loss - args.min_delta
+            # Always save the true minimum-validation-loss checkpoint.
+            is_best = val_loss < best_checkpoint_loss
             if is_best:
-                best_loss, best_epoch, stale = val_loss, epoch, 0
+                best_checkpoint_loss, best_epoch = val_loss, epoch
                 torch.save({"model_state": model.state_dict(), "epoch": epoch, "val_loss": val_loss, "args": vars(args)}, checkpoint)
+
+            # Early stopping uses its own min_delta threshold.
+            if val_loss < best_early_stop_loss - args.min_delta:
+                best_early_stop_loss, stale = val_loss, 0
             else:
                 stale += 1
             writer.writerow({
