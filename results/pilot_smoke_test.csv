@@ -1,0 +1,7 @@
+experiment,model,seed,epoch,train_accuracy,val_accuracy,val_loss,generalization_gap,source,status
+baseline,resnet18,42,2,0.6523,0.6266,1.0511,0.0257,Colab smoke-test log screenshot,manual transcription of observed pilot log
+l2,resnet18,42,2,0.6503,0.6344,1.0382,0.0159,Colab smoke-test log screenshot,manual transcription of observed pilot log
+dropout,resnet18,42,2,0.5890,0.5654,1.1840,0.0236,Colab smoke-test log screenshot,manual transcription of observed pilot log
+early_stopping,resnet18,42,2,0.6523,0.6266,1.0511,0.0257,Colab smoke-test log screenshot,manual transcription of observed pilot log
+mixup,resnet18,42,2,0.5902,0.5700,1.2175,0.0202,Colab smoke-test log screenshot,manual transcription of observed pilot log
+baseline,simplecnn,42,2,0.6323,0.6180,1.1029,0.0143,Colab smoke-test log screenshot,manual transcription of observed pilot log
